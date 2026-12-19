@@ -2,9 +2,9 @@
 
 An English-language e-commerce store for practicing software testing (QA). The application is built with React, Vite, TypeScript, Tailwind CSS, shadcn/ui components, and Framer Motion animations.
 
-> **Note:** This application contains **30 bugs** that have been deliberately planted. The project was created for learning QA through blind testing: the bugs are unknown to the tester and will not be reported in this repository, so that bug hunting stays purely based on the specification in [SPEC.md](./SPEC.md).
+> **Note:** This application contains **25 bugs** that have been deliberately planted. The project was created for learning QA through blind testing: the bugs are unknown to the tester and will not be reported in this repository, so that bug hunting stays purely based on the specification in [SPEC.md](./SPEC.md).
 >
-> This project was built **100% with AI**. The planted bugs are completely unknown to the repository owner / prompter — only their total count (30) and how they are distributed across feature areas were disclosed, never what any bug actually is. The owner audits the application blind, exactly like a QA engineer testing someone else's product.
+> This project was built **100% with AI**. The planted bugs are completely unknown to the repository owner / prompter — only their total count (25) and how they are distributed across feature areas were disclosed, never what any bug actually is. The owner audits the application blind, exactly like a QA engineer testing someone else's product.
 
 ### Proof that the owner does not know the bugs
 
@@ -21,7 +21,7 @@ The obvious question is: how can anyone be sure the bug list was not written aft
 
 ```
 SHA-256 fingerprint of the sealed bug list:
-dedf0916d2ef72adfc1150e9d818dc4cd54d72f665c8aacdf8c85d69d6f88079
+d249dddbc5152beae6d74d8c7bce584f43d75f4498b10c104005eeba4313147a
 ```
 
 A SHA-256 fingerprint is a unique code computed from a file's exact contents — change even one character in the file and the fingerprint changes completely. This fingerprint was published here **before** the owner's audit began, and this README's commit history on GitHub timestamps that.
@@ -35,6 +35,8 @@ A SHA-256 fingerprint is a unique code computed from a file's exact contents —
 **Update (19 December 2026):** before the owner's audit began, the owner decided the returns feature was not needed, so it was removed from the app entirely. The three planted bugs that sat in that feature were removed with it, reducing the total count from 35 to 32, and the sealed list and the fingerprint above were updated to match; the remaining 32 bugs were not changed. This update was committed before the audit started, so the fingerprint above still commits to the exact list the audit will be scored against.
 
 **Further update (19 December 2026):** still before the owner's audit began, the owner also decided the product reviews feature was not needed, so it was removed from the app entirely. The two planted bugs that sat in that feature were removed with it, reducing the total count from 32 to 30, and the sealed list and the fingerprint above were updated to match; the remaining 30 bugs were not changed. Like the returns update, this was committed before the audit started.
+
+**Latest update (19 December 2026):** still before the owner's audit began, the owner also decided the voucher/promo code feature was not needed, so it was removed from the app entirely. The five planted bugs that depended on that feature were removed with it, reducing the total count from 30 to 25, and the sealed list and the fingerprint above were updated to match; the remaining 25 bugs were not changed. Like the earlier updates, this was committed before the audit started.
 
 That match proves three things: the bugs were planted before the audit, the list was never adjusted to flatter the owner's findings, and the owner's report can be scored honestly against it — bugs found, bugs missed, and any genuine extra defects discovered along the way.
 
@@ -105,7 +107,7 @@ Available endpoints:
 | POST | `/api/orders/:number/cancel` | Cancel an unpaid order |
 | POST | `/api/orders/:number/advance` | Simulate order shipping and receipt |
 
-The complete contract for each endpoint — parameters, request and response shapes, status codes, and business rules — is described in section 13 of [SPEC.md](./SPEC.md). Use that contract as the reference for API testing.
+The complete contract for each endpoint — parameters, request and response shapes, status codes, and business rules — is described in section 12 of [SPEC.md](./SPEC.md). Use that contract as the reference for API testing.
 
 ## Project Structure
 
