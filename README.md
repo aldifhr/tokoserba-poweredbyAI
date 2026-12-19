@@ -47,12 +47,12 @@ That match proves three things: the bugs were planted before the audit, the list
 - A wishlist for saving products.
 - A "Recently Viewed" section on the catalog page.
 - A shopping cart with quantity changes and product removal.
-- Promo codes, shipping cost based on the destination province, tax, and an order summary.
+- Shipping cost based on the destination province, tax, and an order summary.
 - A checkout form with per-field validation.
 - Product variants (color, size, switch type) with price and stock per variant.
 - Bank Transfer, E-Wallet, and Cash on Delivery (COD) payment methods with admin fees, a payment deadline, and an order status flow through to completion.
 - An order confirmation page and order history with a status timeline.
-- A REST API: all product, account, promo, and order data is accessed through `/api/...` endpoints. In production the endpoints are served by Vercel serverless functions and return JSON when opened directly in the browser; during local development the same endpoints are mocked by MSW in the browser.
+- A REST API: all product, account, and order data is accessed through `/api/...` endpoints. In production the endpoints are served by Vercel serverless functions and return JSON when opened directly in the browser; during local development the same endpoints are mocked by MSW in the browser.
 
 The expected behavior of each feature is described in detail in [SPEC.md](./SPEC.md). Use that specification as the reference when designing and running tests.
 
@@ -98,7 +98,6 @@ Available endpoints:
 | GET | `/api/products/:id` | Detail of one product |
 | POST | `/api/auth/register` | Create a new account |
 | POST | `/api/auth/login` | Sign in to an account |
-| POST | `/api/promo/validate` | Check a promo code against a subtotal |
 | GET | `/api/orders` | Order history |
 | POST | `/api/orders` | Create a new order |
 | GET | `/api/orders/:number` | Detail of one order |
@@ -112,7 +111,7 @@ The complete contract for each endpoint — parameters, request and response sha
 
 - `src/App.tsx` — the catalog, detail, account, wishlist, cart, checkout, confirmation, and order history pages.
 - `src/data/products.ts` — product data.
-- `src/lib/pricing.ts` — promo, per-province shipping cost, tax, and total calculations.
+- `src/lib/pricing.ts` — per-province shipping cost, tax, and total calculations.
 - `src/lib/validation.ts` — checkout form validation.
 - `src/lib/account.ts` — user accounts and registration validation.
 - `src/components/ui/` — shadcn/ui interface components (Button, Card, Input, Badge).

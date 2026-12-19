@@ -1,6 +1,5 @@
 import { PRODUCTS } from "../data/products.js";
 import {
-  applyPromo,
   calculateSummary,
   paymentFee,
   shippingForProvince,
@@ -19,7 +18,6 @@ export interface StoredOrder {
   number: string;
   items: StoredOrderItem[];
   subtotal: number;
-  discount: number;
   shipping: number;
   tax: number;
   adminFee: number;
@@ -189,36 +187,6 @@ export function loginAccount(
   };
 }
 
-export function validatePromo(body: { code?: string; subtotal?: number }): ApiResult {
-  const code = (body.code ?? "").trim().toUpperCase();
-  const subtotal = Number(body.subtotal ?? 0);
-  const result = applyPromo(code, subtotal);
-  if (result.error) {
-    const known = code === "HEMAT10" || code === "GRATISONGKIR";
-    if (!known) {
-      return {
-        status: 200,
-        body: {
-          data: { valid: false, code: null, discount: 0, freeShipping: false },
-          error: { code: "PROMO_NOT_FOUND", message: result.error },
-        },
-      };
-    }
-    return errorResult(422, "PROMO_NOT_ELIGIBLE", result.error);
-  }
-  return {
-    status: 200,
-    body: {
-      data: {
-        valid: true,
-        code: result.code,
-        discount: result.discount,
-        freeShipping: result.freeShipping,
-      },
-    },
-  };
-}
-
 export function listOrders(store: ApiStore): ApiResult {
   return { status: 200, body: { data: store.getOrders() } };
 }
@@ -307,7 +275,6 @@ export function createOrder(
   store: ApiStore,
   body: {
     items?: { productId?: string; variantId?: string | null; qty?: number }[];
-    promoCode?: string | null;
     province?: string;
     customer?: Partial<CheckoutForm>;
   },
@@ -385,16 +352,9 @@ export function createOrder(
   }
 
   const subtotal = items.reduce((sum, item) => sum + item.price * item.qty, 0);
-  const promo = body.promoCode
-    ? applyPromo(body.promoCode, subtotal)
-    : { code: null, discount: 0, freeShipping: false, error: null };
-  if (promo.error) {
-    return errorResult(422, "PROMO_NOT_ELIGIBLE", promo.error);
-  }
   const adminFee = paymentFee(customer.paymentMethod);
   const summary = calculateSummary(
     subtotal,
-    promo,
     shippingForProvince(customer.province),
     adminFee,
   );
@@ -406,11 +366,10 @@ export function createOrder(
     number: "TS-" + Math.floor(100000 + Math.random() * 900000).toString(),
     items,
     subtotal: summary.subtotal,
-    discount: summary.discount,
     shipping: summary.shipping,
     tax: summary.tax,
     adminFee: summary.adminFee,
-    total: summary.subtotal - summary.discount + summary.tax + summary.adminFee,
+    total: summary.subtotal + summary.tax + summary.adminFee,
     name: customer.name,
     date: now.toISOString(),
     status,

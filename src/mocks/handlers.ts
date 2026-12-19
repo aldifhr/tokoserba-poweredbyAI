@@ -11,7 +11,6 @@ import {
   listProducts,
   loginAccount,
   registerAccount,
-  validatePromo,
   type ApiResult,
   type ApiStore,
   type StoredOrder,
@@ -66,10 +65,6 @@ export const handlers = [
 
   http.post("*/api/auth/login", async ({ request }) =>
     respond(loginAccount(browserStore, await readBody(request))),
-  ),
-
-  http.post("*/api/promo/validate", async ({ request }) =>
-    respond(validatePromo(await readBody(request))),
   ),
 
   http.get("*/api/orders", () => respond(listOrders(browserStore))),

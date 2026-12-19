@@ -1,13 +1,5 @@
-export interface PromoResult {
-  code: string | null;
-  discount: number;
-  freeShipping: boolean;
-  error: string | null;
-}
-
 export interface OrderSummary {
   subtotal: number;
-  discount: number;
   shipping: number;
   tax: number;
   adminFee: number;
@@ -48,43 +40,15 @@ export function shippingForProvince(province: string): number {
   return found ? found.shippingFee : SHIPPING_FLAT;
 }
 
-const PROMOS: Record<string, { minSubtotal: number }> = {
-  HEMAT10: { minSubtotal: 100000 },
-  GRATISONGKIR: { minSubtotal: 150000 },
-};
-
-export function applyPromo(code: string, subtotal: number): PromoResult {
-  const normalized = code.trim().toUpperCase();
-  const promo = PROMOS[normalized];
-  if (!promo) {
-    return { code: null, discount: 0, freeShipping: false, error: "This promo code is not recognized. Please check the code you entered." };
-  }
-  if (subtotal < promo.minSubtotal) {
-    return {
-      code: null,
-      discount: 0,
-      freeShipping: false,
-      error: `This promo code applies to a minimum subtotal of ${formatRupiah(promo.minSubtotal)}.`,
-    };
-  }
-  if (normalized === "HEMAT10") {
-    return { code: normalized, discount: Math.round(subtotal * 0.1), freeShipping: false, error: null };
-  }
-  return { code: normalized, discount: 0, freeShipping: true, error: null };
-}
-
 export function calculateSummary(
   subtotal: number,
-  promo: PromoResult,
   shippingFee: number = SHIPPING_FLAT,
   adminFee: number = 0,
 ): OrderSummary {
-  const discount = promo.discount;
-  const afterDiscount = subtotal - discount;
-  const shipping = promo.freeShipping || subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : shippingFee;
+  const shipping = subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : shippingFee;
   const tax = Math.round(subtotal * TAX_RATE);
-  const total = afterDiscount + shipping + tax + adminFee;
-  return { subtotal, discount, shipping, tax, adminFee, total };
+  const total = subtotal + shipping + tax + adminFee;
+  return { subtotal, shipping, tax, adminFee, total };
 }
 
 export function formatRupiah(value: number): string {

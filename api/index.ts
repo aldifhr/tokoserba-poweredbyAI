@@ -9,7 +9,6 @@ import {
   loginAccount,
   payOrder,
   registerAccount,
-  validatePromo,
 } from "../src/lib/api-core.js";
 import {
   methodNotAllowed,
@@ -117,11 +116,6 @@ export default function handler(req: ApiRequest, res: ApiResponse) {
       return send(res, loginAccount(memoryStore, readBody(req)));
     }
     return notFound(res);
-  }
-
-  if (first === "promo" && segments.length === 2 && second === "validate") {
-    if (method !== "POST") return methodNotAllowed(res, ["POST"]);
-    return send(res, validatePromo(readBody(req)));
   }
 
   if (first === "orders") {

@@ -97,34 +97,6 @@ export function loginAccount(payload: {
   });
 }
 
-export interface PromoValidation {
-  valid: boolean;
-  code: string | null;
-  discount: number;
-  freeShipping: boolean;
-}
-
-export async function validatePromo(
-  code: string,
-  subtotal: number,
-): Promise<PromoValidation> {
-  const response = await fetch("/api/promo/validate", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ code, subtotal }),
-  });
-  const body = (await response.json().catch(() => ({}))) as ApiErrorBody & {
-    data?: PromoValidation;
-  };
-  if (!response.ok) {
-    throw new ApiError(response.status, body);
-  }
-  if (!body.data?.valid) {
-    throw new ApiError(response.status, body);
-  }
-  return body.data;
-}
-
 export interface OrderItem {
   product: Product;
   variant?: { id: string; name: string; price: number } | null;
@@ -140,7 +112,6 @@ export interface Order {
   date: string;
   status: string;
   subtotal?: number;
-  discount?: number;
   shipping?: number;
   tax?: number;
   adminFee?: number;
@@ -155,7 +126,6 @@ export function fetchOrders(): Promise<Order[]> {
 
 export function createOrder(payload: {
   items: { productId: string; variantId?: string | null; qty: number }[];
-  promoCode: string | null;
   province: string;
   customer: CheckoutForm;
 }): Promise<Order> {

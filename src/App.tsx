@@ -29,7 +29,6 @@ import {
   shippingForProvince,
   PAYMENT_METHODS,
   PROVINCES,
-  type PromoResult,
 } from "@/lib/pricing";
 import { validateCheckout, type CheckoutErrors, type CheckoutForm } from "@/lib/validation";
 import {
@@ -53,7 +52,6 @@ import {
   fetchProductsPage,
   loginAccount,
   registerAccount,
-  validatePromo,
   type Order,
 } from "@/lib/api";
 
@@ -82,7 +80,6 @@ function unitPrice(item: CartItem): number {
   return item.variant ? item.variant.price : item.product.price;
 }
 
-const NO_PROMO: PromoResult = { code: null, discount: 0, freeShipping: false, error: null };
 const PAGE_SIZE = 8;
 
 function loadJson<T>(key: string, fallback: T): T {
@@ -148,9 +145,6 @@ export default function App() {
   const [selectedVariantId, setSelectedVariantId] = useState("");
   const [detailQty, setDetailQty] = useState(1);
   const [cart, setCart] = useState<CartItem[]>([]);
-  const [promoInput, setPromoInput] = useState("");
-  const [promo, setPromo] = useState<PromoResult>(NO_PROMO);
-  const [promoMessage, setPromoMessage] = useState<string | null>(null);
   const [form, setForm] = useState<CheckoutForm>({
     name: "",
     email: "",
@@ -246,10 +240,9 @@ export default function App() {
   const pagedProducts = visibleProducts.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   const subtotal = cart.reduce((sum, item) => sum + unitPrice(item) * item.qty, 0);
-  const summary = calculateSummary(subtotal, promo);
+  const summary = calculateSummary(subtotal);
   const checkoutSummary = calculateSummary(
     subtotal,
-    promo,
     form.province ? shippingForProvince(form.province) : undefined,
     paymentFee(form.paymentMethod),
   );
@@ -288,28 +281,6 @@ export default function App() {
 
   const removeItem = (key: string) => {
     setCart((prev) => prev.filter((item) => cartKey(item) !== key));
-  };
-
-  const handleApplyPromo = async () => {
-    setBusy("promo");
-    try {
-      const result = await validatePromo(promoInput, subtotal);
-      setPromo({
-        code: result.code,
-        discount: result.discount,
-        freeShipping: result.freeShipping,
-        error: null,
-      });
-      setPromoMessage(`Promo code ${result.code} has been applied successfully.`);
-    } catch (error) {
-      setPromoMessage(
-        error instanceof ApiError
-          ? error.message
-          : "The promo code could not be verified. Please try again.",
-      );
-    } finally {
-      setBusy(null);
-    }
   };
 
   const openDetail = (product: Product) => {
@@ -427,16 +398,12 @@ export default function App() {
           variantId: item.variant?.id ?? null,
           qty: item.qty,
         })),
-        promoCode: promo.code,
         province: form.province,
         customer: form,
       });
       setOrder(newOrder);
       setOrders((prev) => [newOrder, ...prev]);
       setCart([]);
-      setPromo(NO_PROMO);
-      setPromoInput("");
-      setPromoMessage(null);
       setView("confirmation");
       window.scrollTo({ top: 0 });
     } catch (error) {
@@ -590,12 +557,6 @@ export default function App() {
         <dt>Subtotal</dt>
         <dd className="font-medium">{formatRupiah(s.subtotal)}</dd>
       </div>
-      {s.discount > 0 && (
-        <div className="flex justify-between text-primary">
-          <dt>Promo discount {promo.code}</dt>
-          <dd className="font-medium">−{formatRupiah(s.discount)}</dd>
-        </div>
-      )}
       <div className="flex justify-between">
         <dt>Shipping</dt>
         <dd className="font-medium">{s.shipping === 0 ? "Free" : formatRupiah(s.shipping)}</dd>
@@ -725,14 +686,6 @@ export default function App() {
                       >
                         Shop now
                       </Button>
-                      <div className="flex flex-wrap gap-2 text-xs font-semibold">
-                        <span className="rounded-full border border-dashed border-white/40 bg-white/10 px-3 py-1.5">
-                          HEMAT10
-                        </span>
-                        <span className="rounded-full border border-dashed border-white/40 bg-white/10 px-3 py-1.5">
-                          GRATISONGKIR
-                        </span>
-                      </div>
                     </div>
                     <dl className="mt-7 flex flex-wrap gap-x-8 gap-y-3 text-sm">
                       <div>
@@ -1369,18 +1322,6 @@ export default function App() {
                   <CardTitle>Order Summary</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3">
-                  <div className="flex gap-2">
-                    <Input
-                      placeholder="Promo code"
-                      value={promoInput}
-                      onChange={(e) => setPromoInput(e.target.value)}
-                      aria-label="Promo code"
-                    />
-                    <Button variant="secondary" onClick={handleApplyPromo} disabled={cart.length === 0 || busy === "promo"}>
-                      Apply
-                    </Button>
-                  </div>
-                  {promoMessage && <p className="text-sm text-muted-foreground">{promoMessage}</p>}
                   {summaryBlock(summary)}
                   <p className="text-xs text-muted-foreground">
                     The shipping cost on this page is an estimate based on the Central Java rate. The final rate
@@ -1795,7 +1736,6 @@ export default function App() {
             <h2 className="text-sm font-bold uppercase tracking-wide">Help</h2>
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li>Track orders from Order History</li>
-              <li>Promo codes apply in your cart</li>
             </ul>
           </div>
           <div className="space-y-3">
